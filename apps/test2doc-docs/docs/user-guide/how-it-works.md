@@ -14,7 +14,7 @@ After [the setup](../getting-started/setup.mdx), every time you run your Playwri
 
 The cleanup step is designed to maintain a tidy output directory by removing outdated files and directories created by the Test2Doc reporter.
 
-The cleanup step runs automatically after all your tests have finished, right before the new documentation is written. If a test fails, the reporter stops before cleanup, so your existing docs are left untouched (unless you set `IGNORE_TEST_FAILURES`). They are also left untouched if the run doesn't finish, for example when you cancel it with `Ctrl+C` or it hits the global timeout.
+The cleanup step runs automatically after all your tests have finished, right before the new documentation is written. If a test fails, the reporter stops before cleanup, so your existing docs are left untouched (unless you set `IGNORE_TEST_FAILURES`). They are also left untouched if the run doesn't finish, for example when you cancel it with `Ctrl+C` or it hits the global timeout, and if no tests run at all, as with `playwright test --list`.
 
 ### What Happens During Cleanup
 

@@ -321,6 +321,14 @@ class Test2DocReporter implements Reporter {
       return
     }
 
+    // `--list` calls the reporter and passes without running any tests
+    if (this.completedTests === 0) {
+      writeLine(
+        "Documentation generation skipped because no tests ran. Existing docs were left untouched.",
+      )
+      return
+    }
+
     writeLine("Cleaning up old generated files...")
     this.cleanupTest2DocFiles(this.outputDir)
 

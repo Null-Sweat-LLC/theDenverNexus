@@ -365,6 +365,7 @@ sidebar_position: 2
     reporter.onBegin(mockFullConfig, mockSuiteForCategories)
     reporter.onStepBegin(mockTestSuccess, createMockTestResult(), mockStep)
     reporter.onStepBegin(mockTestFail, createMockTestResult(), mockStep)
+    reporter.onTestEnd(mockTestSuccess, createMockTestResult())
     reporter.onEnd(passedRun)
 
     expect(
@@ -446,6 +447,7 @@ Given user is on login page
     }
 
     reporter.onBegin(mockFullConfig, mockSuiteWithoutRootDescribe)
+    reporter.onTestEnd(mockTestSuccess, createMockTestResult())
     reporter.onEnd(passedRun)
 
     expect(readFileSync(`${tempDir}/test2doc-login.mdx`, "utf8")).toEqual(
@@ -498,6 +500,7 @@ Given user is on login page
     }
 
     reporter.onBegin(mockFullConfig, suite)
+    reporter.onTestEnd(mockTestSuccess, createMockTestResult())
     reporter.onEnd(passedRun)
 
     expect(readFileSync(`${tempDir}/test2doc-settings.mdx`, "utf8")).toEqual(
@@ -558,6 +561,7 @@ sidebar_custom_props:
     }
 
     reporter.onBegin(mockFullConfig, suite)
+    reporter.onTestEnd(mockTestSuccess, createMockTestResult())
     reporter.onEnd(passedRun)
 
     expect(readFileSync(`${tempDir}/test2doc-guide.mdx`, "utf8")).toEqual(
@@ -831,6 +835,7 @@ This is injected markdown content 2
     const reporter = setup()
 
     reporter.onBegin(mockFullConfig, mockSuiteWithMultiProjects)
+    reporter.onTestEnd(mockTestSuccess, createMockTestResult())
     reporter.onEnd(passedRun)
 
     expect(readdirSync(tempDir)).toHaveLength(2)
@@ -986,6 +991,7 @@ This is injected markdown content 2
     reporter.onBegin(mockFullConfig, mockSuiteForCategories)
 
     expect(readdirSync(tempDir)).toHaveLength(4)
+    reporter.onTestEnd(mockTestSuccess, createMockTestResult())
     reporter.onEnd(passedRun)
 
     expect(readdirSync(tempDir)).toHaveLength(2)
@@ -1170,6 +1176,7 @@ This is injected markdown content 2
 
       const reporter = setup()
       reporter.onBegin(mockFullConfig, mockSuiteForPages)
+      reporter.onTestEnd(mockTestSuccess, createMockTestResult())
       reporter.onEnd(mockRun(status))
     }
 
@@ -1205,5 +1212,16 @@ This is injected markdown content 2
       expect(readdirSync(tempDir)).not.toContain("test2doc-existing.mdx")
       expect(readdirSync(tempDir)).toContain("test2doc-login-page.mdx")
     })
+  })
+
+  // `playwright test --list` reports every test and a passed run, but runs none
+  it("should leave the existing docs untouched when no test ran", () => {
+    writeFileSync(join(tempDir, "test2doc-existing.mdx"), "# Existing")
+
+    const reporter = setup()
+    reporter.onBegin(mockFullConfig, mockSuiteForPages)
+    reporter.onEnd(passedRun)
+
+    expect(readdirSync(tempDir)).toEqual(["test2doc-existing.mdx"])
   })
 })
