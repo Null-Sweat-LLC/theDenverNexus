@@ -1224,4 +1224,24 @@ This is injected markdown content 2
 
     expect(readdirSync(tempDir)).toEqual(["test2doc-existing.mdx"])
   })
+
+  it("should overwrite docs without cleaning up when a test file is named", () => {
+    writeFileSync(join(tempDir, "test2doc-other.mdx"), "# Other")
+    writeFileSync(join(tempDir, "test2doc-login-page.mdx"), "# Stale")
+
+    const reporter = setup()
+    reporter.onBegin(
+      { argv: ["node", "playwright", "test", "login.spec.ts"] } as FullConfig,
+      mockSuiteForPages,
+    )
+    reporter.onTestEnd(mockTestSuccess, createMockTestResult())
+    reporter.onEnd(passedRun)
+
+    expect(readFileSync(join(tempDir, "test2doc-other.mdx"), "utf8")).toBe(
+      "# Other",
+    )
+    expect(
+      readFileSync(join(tempDir, "test2doc-login-page.mdx"), "utf8"),
+    ).toContain("# Login Page")
+  })
 })

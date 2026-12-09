@@ -16,6 +16,20 @@ The cleanup step is designed to maintain a tidy output directory by removing out
 
 The cleanup step runs automatically after all your tests have finished, right before the new documentation is written. If a test fails, the reporter stops before cleanup, so your existing docs are left untouched (unless you set `IGNORE_TEST_FAILURES`). They are also left untouched if the run doesn't finish, for example when you cancel it with `Ctrl+C` or it hits the global timeout, and if no tests run at all, as with `playwright test --list`.
 
+### Running specific tests
+
+Cleanup is skipped when you name the test files to run, or use `--last-failed` or `--only-changed`. This lets you regenerate a single doc:
+
+```sh
+npx playwright test tests/login.spec.ts
+```
+
+The docs for those tests are overwritten and all other files are left in place. This also works with a [filtering script](../getting-started/filtering-tests.md), such as `npm run docs:generate -- tests/login.spec.ts`. Filter flags on their own, including `--grep` and `--grep-invert`, still count as a full run.
+
+> **Note:** A doc is rebuilt from only the tests that ran. If you run only some of the tests in a file, with `--last-failed` or a line number such as `login.spec.ts:12`, the other tests are removed from that doc until you run them again.
+
+Old screenshots and docs for renamed or deleted tests stay until your next full run.
+
 ### What Happens During Cleanup
 
 - **File Deletion**: Any files prefixed with `test2doc-` (e.g., `test2doc-login.md`) will be deleted from the output directory. This ensures that only the most recent documentation files are retained.

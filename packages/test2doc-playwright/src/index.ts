@@ -27,7 +27,11 @@ import type {
   metadataType,
 } from "./DocMeta.js"
 import { activateTest2Doc } from "./DocMeta.js"
-import { changedPixelRatio, convertToKebabCase } from "./utils.js"
+import {
+  changedPixelRatio,
+  convertToKebabCase,
+  isSpecificTestRun,
+} from "./utils.js"
 
 interface DocNode {
   title: string
@@ -91,6 +95,7 @@ class Test2DocReporter implements Reporter {
   private seenMarkdown = new Set<string>()
   private totalTests = 0
   private completedTests = 0
+  private isSpecificTestRun = false
   private testResults: ("P" | "F" | "S" | ".")[] = []
 
   constructor(
@@ -102,7 +107,9 @@ class Test2DocReporter implements Reporter {
     this.maxDiffPixelRatio = options.maxDiffPixelRatio
   }
 
-  onBegin(_config: FullConfig, suite: Suite) {
+  onBegin(config: FullConfig, suite: Suite) {
+    // `config.argv` is missing in older versions of Playwright
+    this.isSpecificTestRun = isSpecificTestRun(config.argv ?? process.argv)
     this.docs = []
     this.docMap.clear()
     let setupTestsCount = 0
@@ -329,8 +336,15 @@ class Test2DocReporter implements Reporter {
       return
     }
 
-    writeLine("Cleaning up old generated files...")
-    this.cleanupTest2DocFiles(this.outputDir)
+    // Cleanup would delete the docs of every test that was not asked for
+    if (this.isSpecificTestRun) {
+      writeLine(
+        "Only specific tests were run, so cleanup was skipped. Only their docs will be overwritten.",
+      )
+    } else {
+      writeLine("Cleaning up old generated files...")
+      this.cleanupTest2DocFiles(this.outputDir)
+    }
 
     writeLine("Generating documentation files...")
     this.docs.forEach((doc) => {
