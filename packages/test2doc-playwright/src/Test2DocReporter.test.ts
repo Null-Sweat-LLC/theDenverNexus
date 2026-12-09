@@ -7,7 +7,12 @@ import {
   afterEach,
   type MockInstance,
 } from "vitest"
-import type { FullConfig, Suite, TestResult } from "@playwright/test/reporter"
+import type {
+  FullConfig,
+  FullResult,
+  Suite,
+  TestResult,
+} from "@playwright/test/reporter"
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { withDocMeta } from "./DocMeta.js"
@@ -33,6 +38,10 @@ import {
 } from "./testUtils/index.js"
 
 const mockFullConfig: FullConfig = {} as FullConfig
+
+const mockRun = (status: FullResult["status"]): FullResult =>
+  ({ status }) as FullResult
+const passedRun = mockRun("passed")
 
 function createMockTestResult(overrides: Partial<TestResult> = {}): TestResult {
   return {
@@ -215,7 +224,7 @@ describe("Test2DocReporter", () => {
     reporter.onTestEnd(mockTestLoggedOutUser, createMockTestResult())
 
     expect(readdirSync(tempDir)).toHaveLength(4)
-    reporter.onEnd()
+    reporter.onEnd(passedRun)
 
     expect(readdirSync(tempDir)).toHaveLength(8)
     expect(
@@ -356,7 +365,7 @@ sidebar_position: 2
     reporter.onBegin(mockFullConfig, mockSuiteForCategories)
     reporter.onStepBegin(mockTestSuccess, createMockTestResult(), mockStep)
     reporter.onStepBegin(mockTestFail, createMockTestResult(), mockStep)
-    reporter.onEnd()
+    reporter.onEnd(passedRun)
 
     expect(
       readFileSync(`${tempDir}/test2doc-login-page/_category_.json`, "utf8"),
@@ -437,7 +446,7 @@ Given user is on login page
     }
 
     reporter.onBegin(mockFullConfig, mockSuiteWithoutRootDescribe)
-    reporter.onEnd()
+    reporter.onEnd(passedRun)
 
     expect(readFileSync(`${tempDir}/test2doc-login.mdx`, "utf8")).toEqual(
       `# login
@@ -489,7 +498,7 @@ Given user is on login page
     }
 
     reporter.onBegin(mockFullConfig, suite)
-    reporter.onEnd()
+    reporter.onEnd(passedRun)
 
     expect(readFileSync(`${tempDir}/test2doc-settings.mdx`, "utf8")).toEqual(
       `---
@@ -549,7 +558,7 @@ sidebar_custom_props:
     }
 
     reporter.onBegin(mockFullConfig, suite)
-    reporter.onEnd()
+    reporter.onEnd(passedRun)
 
     expect(readFileSync(`${tempDir}/test2doc-guide.mdx`, "utf8")).toEqual(
       `---
@@ -603,7 +612,7 @@ sidebar_custom_props:
       )
 
       reporter.onTestEnd(mockTestSuccess, createMockTestResult())
-      reporter.onEnd()
+      reporter.onEnd(passedRun)
 
       expect(
         readFileSync(`${tempDir}/test2doc-login-page.mdx`, "utf8"),
@@ -673,7 +682,7 @@ This is injected markdown content 2
         mockStep,
       )
       reporter.onTestEnd(mockTestSuccess, createMockTestResult())
-      reporter.onEnd()
+      reporter.onEnd(passedRun)
 
       expect(
         readFileSync(`${tempDir}/test2doc-login-page.mdx`, "utf8"),
@@ -822,7 +831,7 @@ This is injected markdown content 2
     const reporter = setup()
 
     reporter.onBegin(mockFullConfig, mockSuiteWithMultiProjects)
-    reporter.onEnd()
+    reporter.onEnd(passedRun)
 
     expect(readdirSync(tempDir)).toHaveLength(2)
 
@@ -856,7 +865,7 @@ This is injected markdown content 2
     reporter.onBegin(mockFullConfig, mockSingleSetupFileSuite)
     reporter.onTestEnd(mockSetupTest, createMockTestResult())
     reporter.onTestEnd(mockAuthenticatedTest, createMockTestResult())
-    reporter.onEnd()
+    reporter.onEnd(passedRun)
 
     expect(mockLogging).toHaveBeenCalledWith("[..] 0/2 (0%)")
     expect(mockLogging).toHaveBeenCalledWith("[P.] 1/2 (50%)")
@@ -872,7 +881,7 @@ This is injected markdown content 2
       mockAuthenticatedTest,
       createMockTestResult({ status: "skipped" }),
     )
-    reporter.onEnd()
+    reporter.onEnd(passedRun)
 
     expect(mockLogging).toHaveBeenCalledWith("[PS] 2/2 (100%)")
   })
@@ -977,7 +986,7 @@ This is injected markdown content 2
     reporter.onBegin(mockFullConfig, mockSuiteForCategories)
 
     expect(readdirSync(tempDir)).toHaveLength(4)
-    reporter.onEnd()
+    reporter.onEnd(passedRun)
 
     expect(readdirSync(tempDir)).toHaveLength(2)
     expect(readdirSync(join(tempDir, "test2doc-login-page"))).toHaveLength(4)
@@ -1039,7 +1048,7 @@ This is injected markdown content 2
     )
 
     reporter.onTestEnd(mockTestSuccess, createMockTestResult())
-    reporter.onEnd()
+    reporter.onEnd(passedRun)
 
     const content = readFileSync(`${tempDir}/test2doc-login-page.mdx`, "utf8")
 
@@ -1097,7 +1106,7 @@ This is injected markdown content 2
     )
 
     reporter.onTestEnd(mockTestSuccess, createMockTestResult())
-    reporter.onEnd()
+    reporter.onEnd(passedRun)
 
     const content = readFileSync(`${tempDir}/test2doc-login-page.mdx`, "utf8")
 
@@ -1143,7 +1152,7 @@ This is injected markdown content 2
     reporter.onStepEnd(mockTestSuccess, createMockTestResult(), mockStepRegular)
 
     reporter.onTestEnd(mockTestSuccess, createMockTestResult())
-    reporter.onEnd()
+    reporter.onEnd(passedRun)
 
     const content = readFileSync(`${tempDir}/test2doc-login-page.mdx`, "utf8")
 
@@ -1153,5 +1162,48 @@ This is injected markdown content 2
     // [nodoc] step should NOT be in the output
     expect(content).not.toContain("Setup test data")
     expect(content).not.toContain("[nodoc]")
+  })
+
+  describe("a run that does not finish successfully", () => {
+    const runReporter = (status: FullResult["status"]) => {
+      writeFileSync(join(tempDir, "test2doc-existing.mdx"), "# Existing")
+
+      const reporter = setup()
+      reporter.onBegin(mockFullConfig, mockSuiteForPages)
+      reporter.onEnd(mockRun(status))
+    }
+
+    afterEach(() => {
+      delete process.env.IGNORE_TEST_FAILURES
+    })
+
+    it.each(["interrupted", "timedout", "failed"] as const)(
+      "should leave the existing docs untouched when the run is %s",
+      (status) => {
+        runReporter(status)
+
+        expect(readdirSync(tempDir)).toEqual(["test2doc-existing.mdx"])
+      },
+    )
+
+    it.each(["interrupted", "timedout"] as const)(
+      "should leave the docs untouched when the run is %s, even with IGNORE_TEST_FAILURES",
+      (status) => {
+        process.env.IGNORE_TEST_FAILURES = "true"
+
+        runReporter(status)
+
+        expect(readdirSync(tempDir)).toEqual(["test2doc-existing.mdx"])
+      },
+    )
+
+    it("should still generate docs for a failed run with IGNORE_TEST_FAILURES", () => {
+      process.env.IGNORE_TEST_FAILURES = "true"
+
+      runReporter("failed")
+
+      expect(readdirSync(tempDir)).not.toContain("test2doc-existing.mdx")
+      expect(readdirSync(tempDir)).toContain("test2doc-login-page.mdx")
+    })
   })
 })

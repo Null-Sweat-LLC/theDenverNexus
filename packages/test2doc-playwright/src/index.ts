@@ -13,6 +13,7 @@ import {
 import { basename, join } from "node:path"
 import type {
   FullConfig,
+  FullResult,
   Reporter,
   Suite,
   TestCase,
@@ -305,8 +306,20 @@ class Test2DocReporter implements Reporter {
     return bar
   }
 
-  onEnd() {
+  onEnd(result: FullResult) {
     writeLine("\n")
+
+    // An unfinished run only has part of the docs, so writing them would
+    // delete the rest. This covers Ctrl+C, the global timeout, and errors
+    // outside of a test, such as a spec file that fails to load.
+    const isIgnoredFailure =
+      result.status === "failed" && !!process.env.IGNORE_TEST_FAILURES
+    if (result.status !== "passed" && !isIgnoredFailure) {
+      writeLine(
+        `Documentation generation skipped because the test run was ${result.status}. Existing docs were left untouched.`,
+      )
+      return
+    }
 
     writeLine("Cleaning up old generated files...")
     this.cleanupTest2DocFiles(this.outputDir)
