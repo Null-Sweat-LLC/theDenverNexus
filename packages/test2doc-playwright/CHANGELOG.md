@@ -1,3 +1,9 @@
+## [1.12.0](https://github.com/Null-Sweat-LLC/theDenverNexus/compare/test2doc-playwright-v1.11.1...test2doc-playwright-v1.12.0) (2026-12-09)
+
+### Features
+
+* **test2doc-playwright:** keep other docs when running specific tests ([b224e4f](https://github.com/Null-Sweat-LLC/theDenverNexus/commit/b224e4f61a51261befa9809a75083429c5002526))
+
 ## [1.11.1](https://github.com/Null-Sweat-LLC/theDenverNexus/compare/test2doc-playwright-v1.11.0...test2doc-playwright-v1.11.1) (2026-12-09)
 
 ### Bug Fixes
