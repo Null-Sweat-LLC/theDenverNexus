@@ -1,3 +1,10 @@
+## [1.11.1](https://github.com/Null-Sweat-LLC/theDenverNexus/compare/test2doc-playwright-v1.11.0...test2doc-playwright-v1.11.1) (2026-12-09)
+
+### Bug Fixes
+
+* **test2doc-playwright:** keep existing docs when a run does not finish ([4f8b9f4](https://github.com/Null-Sweat-LLC/theDenverNexus/commit/4f8b9f4283cc2c027cfcb42f0f171fa35d078f8f))
+* **test2doc-playwright:** keep existing docs when no test runs ([1b3104f](https://github.com/Null-Sweat-LLC/theDenverNexus/commit/1b3104ff7f6dd33de6167a9582b7d11fd28d5ae0))
+
 ## [1.11.0](https://github.com/Null-Sweat-LLC/theDenverNexus/compare/test2doc-playwright-v1.10.2...test2doc-playwright-v1.11.0) (2026-11-17)
 
 ### Features
