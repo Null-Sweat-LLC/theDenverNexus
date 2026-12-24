@@ -231,6 +231,10 @@ body {
   .md\:grid-cols-2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .md\:col-span-2 {
+    grid-column: span 2 / span 2;
+  }
 }
 
 /* Typography */
@@ -350,6 +354,10 @@ body {
   background-color: #fde68a;
 }
 
+.bg-violet-50 {
+  background-color: #f5f3ff;
+}
+
 .text-white {
   color: #ffffff;
 }
@@ -384,6 +392,10 @@ body {
 
 .border-amber-900 {
   border-color: #78350f;
+}
+
+.border-violet-900 {
+  border-color: #4c1d95;
 }
 
 /* Hover States */
